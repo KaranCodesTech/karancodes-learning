@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Hook Checker — KaranCodes</title>
+<meta name="description" content="Paste the first line of your reel and get an instant hook score with clear fixes. Free, single file, works offline.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b1020;color:#eef1ff;min-height:100vh;padding:28px 16px 48px}
+  .wrap{max-width:680px;margin:0 auto}
+  .badge{display:inline-block;background:#1d2a52;color:#9db8ff;border:1px solid #31457f;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600}
+  h1{font-size:clamp(30px,7vw,46px);line-height:1.08;margin:16px 0 10px}
+  h1 .grad{background:linear-gradient(90deg,#6ea8ff,#b388ff,#ff8fb2);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:#aab4d6;font-size:17px;line-height:1.55;margin-bottom:24px}
+  .card{background:#141b33;border:1px solid #26325c;border-radius:18px;padding:20px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  label{font-weight:700;display:block;margin-bottom:8px}
+  textarea{width:100%;min-height:76px;resize:vertical;background:#0b1020;color:#eef1ff;border:1px solid #31457f;border-radius:12px;padding:14px;font-size:17px;line-height:1.45}
+  textarea:focus{outline:2px solid #6ea8ff;border-color:transparent}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  button{border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer}
+  .primary{background:linear-gradient(90deg,#4f83ff,#8b5cf6);color:#fff;flex:1}
+  .ghost{background:#1d2a52;color:#c7d4ff}
+  .examples{margin-top:16px;color:#8b96bd;font-size:14px}
+  .examples button{background:transparent;color:#9db8ff;padding:4px 6px;font-size:14px;text-decoration:underline}
+  #result{display:none;margin-top:22px}
+  .scorebar{display:flex;align-items:center;gap:18px}
+  .ring{width:92px;height:92px;flex:0 0 92px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800;background:conic-gradient(#4f83ff calc(var(--p)*1%),#26325c 0)}
+  .ring span{background:#141b33;width:72px;height:72px;border-radius:50%;display:grid;place-items:center}
+  .verdict{font-size:20px;font-weight:800}
+  .hint{color:#aab4d6;margin-top:4px;line-height:1.5}
+  ul.checks{list-style:none;margin-top:18px;display:grid;gap:10px}
+  ul.checks li{background:#0f1630;border:1px solid #26325c;border-radius:12px;padding:12px 14px;line-height:1.5}
+  ul.checks b{display:block}
+  .ok{color:#5eeaa0}.miss{color:#ffb86b}
+  .fix{color:#aab4d6;font-size:15px}
+  footer{margin-top:26px;color:#7783ab;font-size:14px;line-height:1.6;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">FREE CREATOR TOOL · NO SIGN-UP</span>
+  <h1>Will your first line<br><span class="grad">stop the scroll?</span></h1>
+  <p class="sub">Paste the first line of your reel. In one tap you get a hook score out of 100 and the exact fixes — problem, curiosity and payoff — before you shoot.</p>
+
+  <div class="card">
+    <label for="hook">Your first line (hook)</label>
+    <textarea id="hook" placeholder="Example: Aapka phone hang kyun hota hai? Ye 1 free setting turant fix karegi"></textarea>
+    <div class="row">
+      <button class="primary" id="check">Check my hook →</button>
+      <button class="ghost" id="clear">Clear</button>
+    </div>
+    <p class="examples">Try:
+      <button data-ex="Aapka phone hang kyun hota hai? Ye 1 free setting turant fix karegi">a strong hook</button> ·
+      <button data-ex="Hello guys welcome to my new video">a weak hook</button>
+    </p>
+
+    <section id="result" aria-live="polite">
+      <div class="scorebar">
+        <div class="ring" id="ring"><span id="score">0</span></div>
+        <div>
+          <p class="verdict" id="verdict"></p>
+          <p class="hint" id="hint"></p>
+        </div>
+      </div>
+      <ul class="checks" id="checks"></ul>
+    </section>
+  </div>
+
+  <footer>Built by <b>KaranCodes</b> · One HTML file, works offline on any phone.<br>
+  Scoring is a simple checklist, not a guarantee of views — the video still has to deliver the payoff.</footer>
+</div>
+
+<script>
+"use strict";
+var PROBLEM = ["hang","slow","full","khatm","problem","galti","nahi chalta","battery","storage","garam","blur","awaz","waste","delete","bhool","stuck","error","fail","loss","paisa","time barbad"];
+var CURIOSITY = ["kyun","kaise","kya","secret","trick","yeh","ye ","raaz","hidden","koi nahi batata","?"];
+var PAYOFF = ["free","fix","turant","asaan","bina","second","minute","setting","solution","hal","bachao","seekho","kar sakte"];
+var YOU = ["aapka","aapki","aapke","tumhara","tumhari","your","aap ","tum "];
+
+function hasAny(text, words){ return words.some(function(w){ return text.indexOf(w) !== -1; }); }
+
+function scoreHook(raw){
+  var text = (raw || "").trim().toLowerCase();
+  var words = text ? text.split(/\s+/) : [];
+  var checks = [];
+
+  var lengthOk = words.length >= 4 && words.length <= 16;
+  checks.push({ ok:lengthOk, points:lengthOk ? 20 : 0,
+    title:"Short enough to say in ~3 seconds (" + words.length + " words)",
+    fix:"Keep the first line between 4 and 16 words. Long intros lose people before the point lands." });
+
+  var problemOk = hasAny(text, PROBLEM);
+  checks.push({ ok:problemOk, points:problemOk ? 25 : 0,
+    title:"Names a problem the viewer already has",
+    fix:"Say the daily problem out loud: hang, storage full, battery khatm… If viewers recognise themselves, they stop." });
+
+  var curiosityOk = hasAny(text, CURIOSITY);
+  checks.push({ ok:curiosityOk, points:curiosityOk ? 20 : 0,
+    title:"Opens a curiosity loop (kyun / kaise / secret / ?)",
+    fix:"Ask the question the video will answer at the end — and actually answer it there." });
+
+  var payoffOk = hasAny(text, PAYOFF);
+  checks.push({ ok:payoffOk, points:payoffOk ? 20 : 0,
+    title:"Promises a clear payoff (free fix, turant, bina…)",
+    fix:"Promise one useful change: one free fix, one setting, one result. One problem, one fix." });
+
+  var youOk = hasAny(text, YOU) || /\d/.test(text);
+  checks.push({ ok:youOk, points:youOk ? 15 : 0,
+    title:"Feels personal or specific (aapka / tumhara / a number)",
+    fix:"Talk to one person — “aapka phone” beats “phones”. A number (1 setting, 30 second) makes it concrete." });
+
+  var total = checks.reduce(function(sum,c){ return sum + c.points; }, 0);
+  return { total:total, checks:checks, empty:words.length === 0 };
+}
+
+function verdictFor(total){
+  if (total >= 85) return ["Strong hook 🔥", "Shoot it. Now make sure the next shot shows the fix, not a logo."];
+  if (total >= 60) return ["Good, one fix away 👍", "Apply the orange fixes below and check again."];
+  if (total >= 35) return ["Weak — viewers may scroll past", "Rewrite using the fixes below: problem first, then curiosity, then payoff."];
+  return ["Intro, not a hook yet", "Skip “hello guys”. Start directly with the viewer's problem."];
+}
+
+var hookEl = document.getElementById("hook");
+document.getElementById("check").addEventListener("click", function(){
+  var r = scoreHook(hookEl.value);
+  var result = document.getElementById("result");
+  if (r.empty){ hookEl.focus(); hookEl.placeholder = "Pehle apni first line likho, phir check karo 🙂"; return; }
+  var v = verdictFor(r.total);
+  document.getElementById("score").textContent = r.total;
+  document.getElementById("ring").style.setProperty("--p", r.total);
+  document.getElementById("verdict").textContent = v[0];
+  document.getElementById("hint").textContent = v[1];
+  document.getElementById("checks").innerHTML = r.checks.map(function(c){
+    return "<li><b class=\"" + (c.ok ? "ok" : "miss") + "\">" + (c.ok ? "✓ " : "✗ ") + c.title + " · " + c.points + " pts</b>"
+      + (c.ok ? "" : "<span class=\"fix\">Fix: " + c.fix + "</span>") + "</li>";
+  }).join("");
+  result.style.display = "block";
+  result.scrollIntoView({behavior:"smooth", block:"nearest"});
+});
+document.getElementById("clear").addEventListener("click", function(){
+  hookEl.value = ""; document.getElementById("result").style.display = "none"; hookEl.focus();
+});
+document.querySelectorAll("[data-ex]").forEach(function(b){
+  b.addEventListener("click", function(){ hookEl.value = b.getAttribute("data-ex"); document.getElementById("check").click(); });
+});
+</script>
+</body>
+</html>

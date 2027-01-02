@@ -1,11 +1,15 @@
-# KaranCodes Learning Journey 🌱
+# KaranCodes — Build in Public 🚀
 
-Ye meri roz ki learning ka record hai — BCA padhai, coding basics aur AI tools, sab simple Hinglish mein.
+Roz ek chhoti, **bani hui** cheez — working tool, demo ya code example jo log sach mein chala sakein. Sirf notes nahi.
 
-## Is repo mein kya milega
-- 📚 BCA subjects ke notes (Data Structures, OS, Data Communications, CBNST)
-- 💻 Chhote-chhote code examples jo sach mein chalte hain
-- 🤖 AI tools seekhne ke notes
+## 🛠️ Projects (chalao, dekho, use karo)
+
+| Project | Kya karta hai | Kaise chalaye |
+|---|---|---|
+| 🎯 [Reel Hook Checker](projects/reel-hook-checker/) | Reel ki pehli line daalo, 100 mein se hook score + exact fixes pao — shoot se pehle | `projects/reel-hook-checker/index.html` browser mein kholo, bas |
 
 ## Rule
-Roz ek chhota genuine step. Perfect nahi, consistent. 💪
+
+Roz ek genuine build. Perfect nahi, consistent — aur har cheez pehle test karke, phir publish. 💪
+
+> Purane Day 01–05 learning notes repo mein rehte hain (history hai), lekin aage ka focus built projects par hai.
